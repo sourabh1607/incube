@@ -65,8 +65,13 @@ export default function Admin() {
       description: event.description,
       venue: event.venue,
       category: event.category,
-      // datetime-local needs local time without the trailing Z
-      start_time: new Date(event.start_time).toISOString().slice(0, 16),
+      // datetime-local needs local wall-clock time, not UTC
+      start_time: new Date(
+        new Date(event.start_time).getTime() -
+          new Date().getTimezoneOffset() * 60000
+      )
+        .toISOString()
+        .slice(0, 16),
       ticket_price: event.ticket_price,
       total_seats: event.total_seats,
     });

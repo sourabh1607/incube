@@ -20,33 +20,39 @@ USERS = [
 ]
 
 
+def _at(days, hour_utc, minute=0):
+    """A future date at a fixed UTC time (13:30 UTC = 7:00 PM IST)."""
+    return (utcnow() + timedelta(days=days)).replace(
+        hour=hour_utc, minute=minute, second=0, microsecond=0
+    )
+
+
 def sample_events():
-    now = utcnow()
     return [
         dict(code="GIG-2027", name="Indie Music Night",
              description="Four indie bands, one rooftop, under the stars.",
              venue="Skyline Rooftop, Bengaluru", category="concert",
-             start_time=now + timedelta(days=7, hours=3),
+             start_time=_at(7, 13, 30),
              ticket_price=799.0, total_seats=120),
         dict(code="CONF-AI27", name="AI Builders Conference",
              description="Talks and demos on shipping LLM products.",
              venue="Tech Park Convention Centre", category="conference",
-             start_time=now + timedelta(days=14, hours=2),
+             start_time=_at(14, 4, 30),
              ticket_price=1499.0, total_seats=300),
         dict(code="DERBY-27", name="City Football Derby",
              description="The home side hosts their oldest rivals.",
              venue="City Stadium", category="sports",
-             start_time=now + timedelta(days=10, hours=5),
+             start_time=_at(10, 14, 0),
              ticket_price=499.0, total_seats=5000),
         dict(code="HAMLET-27", name="Hamlet — Live on Stage",
              description="A modern staging of Shakespeare's tragedy.",
              venue="Grand Theatre", category="theatre",
-             start_time=now + timedelta(days=5, hours=4),
+             start_time=_at(5, 13, 30),
              ticket_price=999.0, total_seats=8),
         dict(code="WS-FASTAPI", name="FastAPI Hands-on Workshop",
              description="Build and test a REST API in one afternoon.",
              venue="Innovation Hub, Room 3", category="workshop",
-             start_time=now + timedelta(days=21, hours=1),
+             start_time=_at(21, 5, 30),
              ticket_price=0.0, total_seats=40),
     ]
 

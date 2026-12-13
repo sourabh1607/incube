@@ -2,7 +2,13 @@
 
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_serializer, field_validator
+
+
+def _as_utc_iso(value: datetime) -> str:
+    """Serialise stored naive-UTC datetimes with an explicit Z suffix,
+    so browsers convert them to the viewer's local timezone."""
+    return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _to_naive_utc(value: datetime) -> datetime:
@@ -80,6 +86,10 @@ class EventOut(BaseModel):
 
     model_config = {"from_attributes": True}
 
+    @field_serializer("start_time")
+    def _serialise_start(self, value: datetime) -> str:
+        return _as_utc_iso(value)
+
 
 class AddSeats(BaseModel):
     seats: int = Field(gt=0)
@@ -104,3 +114,7 @@ class BookingOut(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("event_start_time", "created_at")
+    def _serialise_times(self, value: datetime) -> str:
+        return _as_utc_iso(value)
