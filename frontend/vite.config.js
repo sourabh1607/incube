@@ -5,9 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/auth": "http://localhost:8000",
-      "/events": "http://localhost:8000",
-      "/bookings": "http://localhost:8000",
+      "/api": "http://localhost:8000",
     },
   },
 });
