@@ -1,51 +1,110 @@
-"""Booking routes.
+"""Booking routes: book tickets, list my bookings, cancel.
 
-TODO (TDD): implement these against tests/test_bookings.py.
-Business rules the tests encode:
+Business rules:
   - booking requires a logged-in user (no token -> 401)
+  - ticket count is a whole number >= 1 (schema rejects the rest -> 422)
   - cannot book an event that has already started (400)
-  - cannot book more seats than are available (400)
-  - a successful booking reduces available seats
-  - only the user who made a booking can cancel it (others -> 403)
+  - cannot book more tickets than are available (400, seats unchanged)
+  - total price is ticket price at booking time x tickets
+  - only the booking's owner can cancel it (others -> 403)
   - a booking can only be cancelled before the event starts (400 after)
-  - cancelling frees the seats again
+  - a booking cannot be cancelled twice (400)
+  - cancelling frees the seats (availability is derived from confirmed
+    bookings, so no counter needs adjusting)
 """
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..auth import get_current_user
 from ..database import get_db
+from .events import get_event_or_404
 
 router = APIRouter(tags=["bookings"])
 
 
-@router.post("/events/{code}/bookings", response_model=schemas.BookingOut, status_code=201)
-def create_booking(
-    code: str,
+@router.post("/api/events/{event_id}/book",
+             response_model=schemas.BookingOut,
+             status_code=status.HTTP_201_CREATED)
+def book_tickets(
+    event_id: int,
     payload: schemas.BookingCreate,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # TODO: find the event (404 if unknown), enforce the rules above, save the booking.
-    raise NotImplementedError
+    event = get_event_or_404(db, event_id)
+    if event.has_started:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This event has already started and cannot be booked",
+        )
+    if payload.tickets > event.available_seats:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Only {event.available_seats} seat(s) available, "
+                f"cannot book {payload.tickets}"
+            ),
+        )
+    booking = models.Booking(
+        user_id=current_user.id,
+        event_id=event.id,
+        tickets=payload.tickets,
+        total_price=round(event.ticket_price * payload.tickets, 2),
+        status="confirmed",
+    )
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+    return booking
 
 
-@router.get("/bookings/me", response_model=list[schemas.BookingOut])
+@router.get("/api/bookings/me", response_model=list[schemas.BookingOut])
 def my_bookings(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # TODO: return the current user's bookings, newest first.
-    raise NotImplementedError
+    """The logged-in user's bookings, newest first."""
+    return (
+        db.query(models.Booking)
+        .filter(models.Booking.user_id == current_user.id)
+        .order_by(models.Booking.created_at.desc(), models.Booking.id.desc())
+        .all()
+    )
 
 
-@router.delete("/bookings/{booking_id}", response_model=schemas.BookingOut)
+@router.post("/api/bookings/{booking_id}/cancel",
+             response_model=schemas.BookingOut)
 def cancel_booking(
     booking_id: int,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # TODO: mark the booking cancelled (status="cancelled"); unknown id -> 404.
-    raise NotImplementedError
+    booking = (
+        db.query(models.Booking)
+        .filter(models.Booking.id == booking_id)
+        .first()
+    )
+    if booking is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Booking not found")
+    if booking.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the person who made this booking can cancel it",
+        )
+    if booking.status == "cancelled":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This booking has already been cancelled",
+        )
+    if booking.event.has_started:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Bookings cannot be cancelled after the event has started",
+        )
+    booking.status = "cancelled"
+    db.commit()
+    db.refresh(booking)
+    return booking
