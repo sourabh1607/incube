@@ -1,8 +1,16 @@
 """Pydantic schemas for requests and responses."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+
+def _to_naive_utc(value: datetime) -> datetime:
+    """Store every datetime as naive UTC so comparisons never mix
+    timezone-aware and timezone-naive values."""
+    if value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
 
 
 # --- Auth ---
@@ -33,34 +41,65 @@ class Token(BaseModel):
 # --- Events ---
 class EventCreate(BaseModel):
     code: str = Field(min_length=1, max_length=32)
-    title: str
+    name: str = Field(min_length=1)
     description: str = ""
-    venue: str
+    venue: str = Field(min_length=1)
+    category: str = Field(min_length=1)
     start_time: datetime
+    ticket_price: float = Field(ge=0)
     total_seats: int = Field(gt=0)
+
+    @field_validator("code", "name", "venue", "category", mode="before")
+    @classmethod
+    def _strip(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("category")
+    @classmethod
+    def _lower_category(cls, value: str) -> str:
+        return value.lower()
+
+    @field_validator("start_time")
+    @classmethod
+    def _normalise_start(cls, value: datetime) -> datetime:
+        return _to_naive_utc(value)
 
 
 class EventOut(BaseModel):
+    id: int
     code: str
-    title: str
+    name: str
     description: str
     venue: str
+    category: str
     start_time: datetime
+    ticket_price: float
     total_seats: int
+    booked_seats: int
     available_seats: int
 
     model_config = {"from_attributes": True}
 
 
+class AddSeats(BaseModel):
+    seats: int = Field(gt=0)
+
+
 # --- Bookings ---
 class BookingCreate(BaseModel):
-    seats: int = Field(gt=0)
+    # Strict int via gt=0 plus Pydantic's int parsing rejects 0,
+    # negatives and fractions like 1.5 with a 422.
+    tickets: int = Field(gt=0)
 
 
 class BookingOut(BaseModel):
     id: int
+    event_id: int
     event_code: str
-    seats: int
+    event_name: str
+    event_start_time: datetime
+    tickets: int
+    total_price: float
     status: str
     created_at: datetime
 
