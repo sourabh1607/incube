@@ -21,9 +21,10 @@ def _to_naive_utc(value: datetime) -> datetime:
 
 # --- Auth ---
 class UserCreate(BaseModel):
+    # No is_admin field: public registration always creates a regular
+    # user. Admins are provisioned by the seed script / directly in DB.
     email: EmailStr
     password: str = Field(min_length=8)
-    is_admin: bool = False
 
 
 class UserOut(BaseModel):

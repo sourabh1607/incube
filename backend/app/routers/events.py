@@ -8,10 +8,11 @@ Business rules:
   - total_seats can never drop below seats already booked
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
@@ -19,11 +20,36 @@ from ..auth import get_current_user, require_admin
 from ..database import get_db
 from ..models import utcnow
 
+
+def _naive_utc(value: datetime | None) -> datetime | None:
+    if value is not None and value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+def _commit_or_conflict(db: Session, code: str):
+    """Commit, translating a unique-code race into the same 409 the
+    pre-check returns instead of leaking a 500."""
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"An event with code '{code}' already exists",
+        )
+
 router = APIRouter(prefix="/api/events", tags=["events"])
 
 
-def get_event_or_404(db: Session, event_id: int) -> models.Event:
-    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+def get_event_or_404(db: Session, event_id: int,
+                     lock: bool = False) -> models.Event:
+    query = db.query(models.Event).filter(models.Event.id == event_id)
+    if lock and db.bind.dialect.name == "postgresql":
+        # Serialise concurrent bookings for the last seats. SQLite
+        # serialises writers itself, so no lock is needed there.
+        query = query.with_for_update()
+    event = query.first()
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Event not found")
@@ -76,9 +102,9 @@ def search_events(
     if category:
         query = query.filter(models.Event.category == category.strip().lower())
     if date_from:
-        query = query.filter(models.Event.start_time >= date_from)
+        query = query.filter(models.Event.start_time >= _naive_utc(date_from))
     if date_to:
-        query = query.filter(models.Event.start_time <= date_to)
+        query = query.filter(models.Event.start_time <= _naive_utc(date_to))
     if min_price is not None:
         query = query.filter(models.Event.ticket_price >= min_price)
     if max_price is not None:
@@ -105,7 +131,7 @@ def create_event(
     _ensure_code_is_free(db, payload.code)
     event = models.Event(**payload.model_dump())
     db.add(event)
-    db.commit()
+    _commit_or_conflict(db, payload.code)
     db.refresh(event)
     return event
 
@@ -126,7 +152,7 @@ def update_event(
         )
     for field, value in payload.model_dump().items():
         setattr(event, field, value)
-    db.commit()
+    _commit_or_conflict(db, payload.code)
     db.refresh(event)
     return event
 
@@ -138,6 +164,12 @@ def delete_event(
     admin: models.User = Depends(require_admin),
 ):
     event = get_event_or_404(db, event_id)
+    if event.booked_seats > 0:
+        # Deleting would silently erase paying customers' bookings.
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot delete an event with confirmed bookings",
+        )
     db.delete(event)
     db.commit()
 

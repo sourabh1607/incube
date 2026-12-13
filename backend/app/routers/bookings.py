@@ -33,7 +33,7 @@ def book_tickets(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    event = get_event_or_404(db, event_id)
+    event = get_event_or_404(db, event_id, lock=True)
     if event.has_started:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
