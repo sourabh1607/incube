@@ -1,6 +1,6 @@
 """Auth tests: registration, login, and protected routes."""
 
-from .conftest import login, register
+from .conftest import auth_headers, login, register
 
 
 def test_register_returns_created_user(client):
@@ -44,3 +44,21 @@ def test_login_wrong_password_is_rejected(client):
 def test_protected_routes_without_token_are_rejected(client):
     assert client.get("/api/events").status_code == 401
     assert client.get("/api/bookings/me").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_cannot_self_register_as_admin(client):
+    resp = register(client, "sneaky@example.com", is_admin=True)
+    assert resp.status_code == 201
+    assert resp.json()["is_admin"] is False
+
+
+def test_me_returns_current_user_and_role(client, user_token, admin_token):
+    me = client.get("/api/auth/me", headers=auth_headers(user_token))
+    assert me.status_code == 200
+    assert me.json()["email"] == "user@example.com"
+    assert me.json()["is_admin"] is False
+
+    me = client.get("/api/auth/me", headers=auth_headers(admin_token))
+    assert me.json()["email"] == "admin@example.com"
+    assert me.json()["is_admin"] is True

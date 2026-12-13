@@ -54,8 +54,16 @@ def user_token(client):
 
 
 @pytest.fixture()
-def admin_token(client):
-    register(client, "admin@example.com", is_admin=True)
+def admin_token(client, db_session):
+    # Admins are provisioned out-of-band (seed script / direct DB),
+    # never through public registration.
+    from app import models
+
+    register(client, "admin@example.com")
+    admin = db_session.query(models.User).filter_by(
+        email="admin@example.com").first()
+    admin.is_admin = True
+    db_session.commit()
     return login(client, "admin@example.com")
 
 

@@ -125,3 +125,15 @@ def test_non_admin_cannot_add_seats(client, admin_token, user_token):
     resp = client.post(f"/api/events/{event_id}/add-seats", json={"seats": 5},
                        headers=auth_headers(user_token))
     assert resp.status_code == 403
+
+
+def test_cannot_delete_event_with_confirmed_bookings(
+        client, admin_token, user_token):
+    event_id = make_event(client, admin_token, seats=10).json()["id"]
+    booked = client.post(f"/api/events/{event_id}/book",
+                         json={"tickets": 2},
+                         headers=auth_headers(user_token))
+    assert booked.status_code == 201
+    resp = client.delete(f"/api/events/{event_id}",
+                         headers=auth_headers(admin_token))
+    assert resp.status_code == 400
