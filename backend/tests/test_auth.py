@@ -1,6 +1,6 @@
-"""Auth tests — these pass against the implemented auth routes."""
+"""Auth tests: registration, login, and protected routes."""
 
-from .conftest import auth_headers, login, register
+from .conftest import login, register
 
 
 def test_register_returns_created_user(client):
@@ -16,9 +16,17 @@ def test_register_duplicate_email_is_rejected(client):
     assert resp.status_code == 400
 
 
+def test_register_short_password_is_rejected(client):
+    resp = register(client, "short@example.com", password="abc")
+    assert resp.status_code == 422
+
+
 def test_login_returns_jwt(client):
     register(client, "login@example.com")
-    resp = client.post("/auth/login", json={"email": "login@example.com", "password": "password123"})
+    resp = client.post(
+        "/api/auth/login",
+        json={"email": "login@example.com", "password": "password123"},
+    )
     assert resp.status_code == 200
     assert resp.json()["token_type"] == "bearer"
     assert resp.json()["access_token"]
@@ -26,10 +34,13 @@ def test_login_returns_jwt(client):
 
 def test_login_wrong_password_is_rejected(client):
     register(client, "wrong@example.com")
-    resp = client.post("/auth/login", json={"email": "wrong@example.com", "password": "nope-nope-nope"})
+    resp = client.post(
+        "/api/auth/login",
+        json={"email": "wrong@example.com", "password": "nope-nope-nope"},
+    )
     assert resp.status_code == 401
 
 
-def test_protected_route_without_token_is_rejected(client):
-    resp = client.get("/bookings/me")
-    assert resp.status_code == 401
+def test_protected_routes_without_token_are_rejected(client):
+    assert client.get("/api/events").status_code == 401
+    assert client.get("/api/bookings/me").status_code == 401

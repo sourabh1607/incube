@@ -33,12 +33,13 @@ def client(db_session):
 
 def register(client, email, password="password123", is_admin=False):
     return client.post(
-        "/auth/register", json={"email": email, "password": password, "is_admin": is_admin}
+        "/api/auth/register",
+        json={"email": email, "password": password, "is_admin": is_admin},
     )
 
 
 def login(client, email, password="password123"):
-    resp = client.post("/auth/login", json={"email": email, "password": password})
+    resp = client.post("/api/auth/login", json={"email": email, "password": password})
     return resp.json()["access_token"]
 
 
@@ -58,17 +59,22 @@ def admin_token(client):
     return login(client, "admin@example.com")
 
 
-def make_event(client, token, code="CONF-2027", seats=100, start="2030-06-01T10:00:00",
-               title="Test Conference", venue="Main Hall"):
+def event_payload(code="CONF-2027", seats=100, start="2030-06-01T10:00:00",
+                  name="Test Conference", venue="Main Hall",
+                  category="conference", price=499.0):
+    return {
+        "code": code,
+        "name": name,
+        "description": "A test event",
+        "venue": venue,
+        "category": category,
+        "start_time": start,
+        "ticket_price": price,
+        "total_seats": seats,
+    }
+
+
+def make_event(client, token, **kwargs):
     return client.post(
-        "/events",
-        json={
-            "code": code,
-            "title": title,
-            "description": "A test event",
-            "venue": venue,
-            "start_time": start,
-            "total_seats": seats,
-        },
-        headers=auth_headers(token),
+        "/api/events", json=event_payload(**kwargs), headers=auth_headers(token)
     )
