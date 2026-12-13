@@ -1,93 +1,241 @@
-# Event Ticket Booking System
+# Event Ticket Booking System — TicketBox
 
-Full-stack take-home: JWT auth, admin event management, search, booking
-with seat counts, and cancellations — built test-first.
+A full-stack event ticket booking application built for the Incubyte
+Software Craftsperson Apprenticeship assessment. Users register, browse
+and search upcoming events, book tickets, and cancel bookings; admins
+add, update and delete events and add seats. The backend was built
+test-first (Red → Green → Refactor, visible in the commit history).
 
 ## Stack
 
-- **Backend:** Python + FastAPI + SQLAlchemy (SQLite by default, Postgres via `DATABASE_URL`)
-- **Frontend:** React + Vite + Tailwind CSS
-- **Tests:** pytest + FastAPI TestClient
+- **Backend:** Python + FastAPI + SQLAlchemy, JWT auth (bcrypt password hashing)
+- **Database:** SQLite by default (zero setup); point `DATABASE_URL` at
+  PostgreSQL to use Postgres instead
+- **Frontend:** React + Vite + Tailwind CSS (HTML5 / CSS3), responsive SPA
+- **Tests:** pytest + FastAPI TestClient, 29 tests, 96% backend coverage
 
-## Quickstart
+## Features
 
-Backend:
+- Register / log in with JWT-secured endpoints
+- Dashboard of upcoming events with search and filters (name/venue text,
+  category, date-from, max price; the API also supports date range and
+  min/max price)
+- Book tickets from each event card or the event detail page; the Book
+  button is disabled when an event is sold out or has already started
+- My Bookings page with ticket count, total price, status, and a Cancel
+  button on bookings that can still be cancelled
+- Admin page: add, update and delete events, and add seats to an event
+
+## Business rules enforced
+
+- Event codes are unique — creating or updating to an existing code is
+  rejected with `409`
+- Ticket count must be a whole number ≥ 1 and no more than the seats
+  available; invalid requests are rejected and seats do not change
+- An event that has already started cannot be booked
+- Every booking stores the user, event, ticket count, total price
+  (ticket price at booking time × tickets), booking time, and a
+  `confirmed` / `cancelled` status
+- Only the booking's owner can cancel, only before the event starts,
+  and a booking cannot be cancelled twice; cancelling returns its
+  tickets to the available seats
+
+Seat availability is *derived* (total seats − tickets on confirmed
+bookings) rather than stored as a separate counter, so it can never
+drift out of sync with the bookings table.
+
+## Local setup
+
+Prerequisites: Python 3.10+ and Node.js 18+.
+
+### 1. Backend
 
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload   # http://localhost:8000/docs
+python seed.py                   # demo users + sample events (idempotent)
+uvicorn app.main:app --reload    # http://localhost:8000  (docs at /docs)
 ```
 
-Frontend:
+### 2. Frontend (second terminal)
 
 ```bash
 cd frontend
 npm install
-npm run dev                     # http://localhost:5173
+npm run dev                      # http://localhost:5173
 ```
 
-The Vite dev server proxies `/auth`, `/events` and `/bookings` to the
-backend, so no CORS setup is needed in development.
+The Vite dev server proxies `/api` to the backend, so no CORS setup is
+needed in development.
+
+### Demo accounts (created by `seed.py`)
+
+| Role  | Email             | Password  |
+| ----- | ----------------- | --------- |
+| Admin | admin@example.com | admin123  |
+| User  | user@example.com  | user12345 |
+
+You can also register a new account from the login page. Admin accounts
+are created by the seed script (or via `POST /api/auth/register` with
+`"is_admin": true`); the register form itself creates regular users.
+
+### Environment variables (optional)
+
+| Variable       | Default                     | Purpose                        |
+| -------------- | --------------------------- | ------------------------------ |
+| `DATABASE_URL` | `sqlite:///./events.db`     | Database connection string     |
+| `SECRET_KEY`   | dev-only default            | JWT signing key — set in prod  |
+| `CORS_ORIGINS` | `http://localhost:5173`     | Comma-separated allowed origins |
+
+## API
+
+All routes except register/login require `Authorization: Bearer <JWT>`.
+
+| Method | Route                       | Auth  | Notes                                             |
+| ------ | --------------------------- | ----- | ------------------------------------------------- |
+| POST   | `/api/auth/register`        | —     | `{email, password, is_admin?}` → 201              |
+| POST   | `/api/auth/login`           | —     | returns JWT                                       |
+| GET    | `/api/events`               | user  | upcoming events, soonest first                    |
+| GET    | `/api/events/search`        | user  | `?q=&category=&date_from=&date_to=&min_price=&max_price=` |
+| GET    | `/api/events/{id}`          | user  | single event                                      |
+| POST   | `/api/events`               | admin | duplicate code → 409                              |
+| PUT    | `/api/events/{id}`          | admin | duplicate code → 409; seats can't drop below booked |
+| DELETE | `/api/events/{id}`          | admin | 204                                               |
+| POST   | `/api/events/{id}/book`     | user  | `{tickets: 2}` → booking with total price         |
+| POST   | `/api/events/{id}/add-seats`| admin | `{seats: 50}`                                     |
+| GET    | `/api/bookings/me`          | user  | my bookings, newest first                         |
+| POST   | `/api/bookings/{id}/cancel` | user  | owner only, before start, once only               |
+
+An event has: unique `id`, unique `code`, `name`, `description`,
+`venue`, `category`, `start_time`, `ticket_price`, `total_seats`, plus
+derived `booked_seats` / `available_seats`. Datetimes are stored in UTC
+and serialised with a `Z` suffix so the frontend renders local time.
+
+## Screenshots
+
+Dashboard — upcoming events with search/filters and inline booking:
+
+![Dashboard](screenshots/02-dashboard.png)
+
+Booking confirmed:
+
+![Booking confirmed](screenshots/03-booking-confirmed.png)
+
+My bookings, with cancel:
+
+![My bookings](screenshots/04-my-bookings.png)
+
+Admin — add/update/delete events and add seats:
+
+![Admin](screenshots/05-admin.png)
+
+Login / register:
+
+![Login](screenshots/01-login.png)
 
 ## Tests
 
 ```bash
 cd backend
-pytest -v
+pytest -v                                    # 29 tests
+pytest -v --cov=app --cov-report=term        # with coverage
 ```
 
-Auth tests pass. Event and booking tests are written first and fail
-until `app/routers/events.py` and `app/routers/bookings.py` are
-implemented — that is the intended Red-Green-Refactor flow. Commit
-after each step so the history shows red → green → refactor.
+The tests were written before the implementation: the first commits
+contain the failing test suite (red), followed by the event API and
+booking API implementations (green), then frontend and refactoring
+commits. Each test runs against a fresh in-memory SQLite database.
 
-## API
+### Test report
 
-| Method | Route | Auth | Notes |
-| ------ | ----- | ---- | ----- |
-| POST | `/auth/register` | — | `{"email","password","is_admin"}` |
-| POST | `/auth/login` | — | returns JWT |
-| GET | `/events?q=` | — | search title / venue |
-| GET | `/events/{code}` | — | |
-| POST | `/events` | admin | codes are unique |
-| PUT | `/events/{code}` | admin | |
-| DELETE | `/events/{code}` | admin | |
-| POST | `/events/{code}/bookings` | user | `{"seats": n}` |
-| GET | `/bookings/me` | user | |
-| DELETE | `/bookings/{id}` | user | only the booker, before start |
+Full output is in [`TEST_REPORT.md`](TEST_REPORT.md). Summary of the
+final run (13 Dec 2026, Python 3.12):
 
-Business rules: event codes are unique; no booking for an event that
-has already started; no booking more seats than are available; only the
-booker can cancel, and only before the event starts; cancelling frees
-the seats.
+- **29 passed, 0 failed** (auth 6, events 13, bookings 10)
+- **Backend coverage: 96%** (340 statements, 13 missed — mostly the
+  database-session generator and JWT error branches)
 
-## Test report
+## Project structure
 
-<!-- Fill in before submitting: paste `pytest -v` output or a summary. -->
-
-- Total tests: ___
-- Passed: ___
-- How to run: `cd backend && pytest -v`
+```
+backend/
+  app/
+    main.py          FastAPI app, CORS, routers
+    models.py        User / Event / Booking (SQLAlchemy)
+    schemas.py       Pydantic request/response schemas
+    auth.py          bcrypt hashing, JWT, get_current_user, require_admin
+    database.py      engine/session, DATABASE_URL
+    routers/
+      auth.py        /api/auth/*
+      events.py      /api/events/* (CRUD, search, add-seats)
+      bookings.py    book / my bookings / cancel
+  tests/             pytest suite (test_auth, test_events, test_bookings)
+  seed.py            demo users + sample events
+frontend/
+  src/
+    api.js           fetch wrapper + formatting helpers
+    App.jsx          routes + nav, auth guard
+    pages/           Events, EventDetail, Login, MyBookings, Admin
+screenshots/         app screenshots used above
+prompts/             AI chat history (see My AI Usage)
+```
 
 ## My AI Usage
 
-<!-- Incubyte requires full AI transparency. Keep this section honest
-and specific; add the co-author trailer to every AI-assisted commit. -->
+**Tool used:** Muse (Meta's Muse personal AI agent), in two sessions.
+Every AI-assisted commit carries the trailer
+`Co-authored-by: Muse <AI@users.noreply.github.com>`, and the chat
+history is in [`prompts/`](prompts/).
 
-- What was AI-assisted: the initial project scaffold (project layout,
-  auth implementation, test skeletons, frontend shell) was generated
-  with an AI coding assistant. The event and booking business logic
-  was written by me, test-first.
-- Tools used: Muse (Meta) — scaffold and review.
-- Full unedited chat history: `prompts/` folder.
+**How it was used, concretely:**
 
-## Submission checklist
+1. **11 Dec 2026 — scaffold session.** After receiving the assessment, I
+   asked Muse to prepare a starting scaffold so I could begin test-first
+   without spending the first hours on boilerplate. It generated the
+   project layout, JWT auth, an initial test skeleton, and a frontend
+   shell. That scaffold used non-`/api` routes and had no category or
+   ticket price, so it did not yet match the brief.
+2. **13 Dec 2026 — build session.** I asked Muse to make the assignment
+   and explicitly told it not to submit anything or touch the submission
+   form. It first re-read the assessment PDF, found the scaffold's gaps
+   against the brief, and rebuilt test-first: it expanded the tests to
+   the exact spec (29 tests, committed failing — red), then implemented
+   the events API and booking API (green), completed the React frontend
+   (register/login, dashboard search/filters, inline booking, admin
+   add/update/delete/add-seats, my bookings), wrote the seed script,
+   ran the test suite with coverage, built the frontend, ran the app
+   end-to-end (login → book → my bookings → admin) to capture the
+   screenshots above, and drafted this README and test report.
 
-- [ ] All tests green (`pytest -v`)
-- [ ] README test report filled in
-- [ ] Screenshots of the running app added (see `screenshots/` — create it)
-- [ ] `prompts/` holds the complete, unedited AI chat history
-- [ ] Every AI-assisted commit carries the co-author trailer
-- [ ] Fresh public GitHub repo (or git bundle) submitted via the Google Form
+So the code in this repository was substantially AI-generated under my
+direction, with the test suite as the specification it had to satisfy.
+My role was setting the task and its constraints (including the
+no-submission boundary), and reviewing the result before submitting it
+myself.
+
+**Reflection:** The biggest impact was speed and completeness against
+the brief — re-reading the PDF caught requirements the scaffold missed
+(`/api` routes, category, ticket price, add-seats, total price,
+double-cancellation), and having tests committed red first made the
+implementation verifiable rather than plausible-looking. The risk is
+the mirror image: generated code can look right while hiding design
+choices I haven't fully internalised (for example, deriving seat
+availability from confirmed bookings instead of storing a counter, and
+capturing total price at booking time). Those are exactly the parts I
+need to be able to explain and defend in the interview, and reviewing
+them is where my own learning has to happen. AI made the artefact;
+understanding it is still my job.
+
+## Known limitations / what I would improve next
+
+- No seat-level concurrency control: two simultaneous bookings could
+  race for the last seats. A production version would lock the event
+  row (`SELECT ... FOR UPDATE`) or use an atomic conditional update.
+- Admin registration is open via the API (`is_admin` flag) for demo
+  purposes; production would provision admins separately.
+- No pagination on event/booking lists, no password-reset flow, and no
+  email confirmation.
+- Frontend has no automated tests yet; it was verified by building it
+  and exercising the full flow in a browser.

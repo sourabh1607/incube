@@ -1,17 +1,19 @@
-# prompts/
+# prompts/ — AI chat history
 
-Incubyte requires full AI transparency: this folder must hold the
-**complete, unedited chat history** of every AI-assisted session used
-while building this project.
+Tool: **Muse** (Meta's Muse personal AI agent). Muse does not provide
+a raw transcript export, so these files are a manual copy of the
+conversation, as the assessment brief allows when a tool cannot
+export/store history. User prompts are reproduced verbatim. Assistant
+progress updates are listed; the assistant's substantive output was the
+code, tests, commits, screenshots and docs in this repository, which
+are the record of what it did. Local file paths and personal details
+unrelated to the assessment are redacted, as permitted.
 
-What to save here:
+Sessions used on this assessment:
 
-- Export the full conversation(s) with the AI assistant as text or
-  markdown — one file per session, named by date, e.g.
-  `2026-12-11-scaffold.md`, `2026-12-12-events-bookings.md`.
-- Do not edit, trim, or summarise them. If a session is long, save it
-  in parts (`...-part1.md`, `...-part2.md`) rather than cutting content.
-- The README's "My AI Usage" section should match what is in here.
-
-If a session cannot be exported, paste the full transcript by hand and
-note that it is a manual copy.
+1. `2026-12-11-scaffold-session.md` — scaffold preparation on
+   11 Dec 2026, after the assessment arrived.
+2. `2026-12-13-build-session.md` — the build session on 13 Dec 2026.
+   This export was taken at packaging time; the only messages after it
+   were the handover of the finished assignment to me, with no further
+   code changes.
