@@ -4,6 +4,7 @@
 // (see vite.config.js), so these are same-origin calls in development.
 
 const TOKEN_KEY = "ticket_token";
+const USER_KEY = "ticket_user";
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -15,6 +16,22 @@ export function setToken(token) {
 
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+// Cached profile (email + is_admin) from GET /api/auth/me. The backend
+// still enforces permissions on every request; this only drives which
+// UI is shown, so a regular user never sees admin controls.
+export function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function setUser(user) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
 function errorMessage(data, status) {
@@ -49,6 +66,7 @@ export const api = {
     request("/api/auth/login", { method: "POST", body: { email, password } }),
   register: (email, password) =>
     request("/api/auth/register", { method: "POST", body: { email, password } }),
+  me: () => request("/api/auth/me", { auth: true }),
   listEvents: () => request("/api/events", { auth: true }),
   searchEvents: (params) => {
     const qs = new URLSearchParams(
@@ -85,6 +103,18 @@ export function formatPrice(value) {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   })}`;
+}
+
+export function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-IN", {
+    weekday: "short", day: "numeric", month: "short", year: "numeric",
+  });
+}
+
+export function formatTime(value) {
+  return new Date(value).toLocaleTimeString("en-IN", {
+    hour: "numeric", minute: "2-digit",
+  });
 }
 
 export function formatDateTime(value) {

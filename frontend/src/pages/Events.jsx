@@ -1,90 +1,31 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { api, formatDateTime, formatPrice } from "../api.js";
+import { api } from "../api.js";
+import EventCard from "../components/EventCard.jsx";
+import { Icon, Spinner } from "../components/icons.jsx";
 
-const CATEGORIES = ["", "concert", "conference", "sports", "theatre", "workshop"];
+const CATEGORIES = ["all", "concert", "conference", "sports", "theatre", "workshop"];
 
-function EventCard({ event, onBooked }) {
-  const [tickets, setTickets] = useState(1);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const soldOut = event.available_seats === 0;
-  const started = new Date(event.start_time) <= new Date();
-  const pctBooked = event.total_seats
-    ? Math.round((event.booked_seats / event.total_seats) * 100)
-    : 0;
-
-  async function book() {
-    setError("");
-    setMessage("");
-    try {
-      const booking = await api.book(event.id, Number(tickets));
-      setMessage(
-        `Booked ${booking.tickets} ticket(s) for ${formatPrice(booking.total_price)}.`
-      );
-      onBooked();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
+function SkeletonCard() {
   return (
-    <article className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold capitalize text-violet-700">
-          {event.category}
-        </span>
-        <span className="text-lg font-bold text-indigo-700">
-          {formatPrice(event.ticket_price)}
-        </span>
+    <div className="card overflow-hidden">
+      <div className="skeleton h-36" />
+      <div className="space-y-3 p-5">
+        <div className="skeleton h-5 w-3/4 rounded" />
+        <div className="skeleton h-4 w-full rounded" />
+        <div className="skeleton h-4 w-1/2 rounded" />
+        <div className="skeleton h-10 w-full rounded-xl" />
       </div>
-
-      <Link to={`/events/${event.id}`} className="mt-3 text-lg font-bold hover:text-indigo-700">
-        {event.name}
-      </Link>
-      <p className="mt-1 line-clamp-2 text-sm text-slate-500">{event.description}</p>
-      <p className="mt-3 text-sm text-slate-600">📍 {event.venue}</p>
-      <p className="text-sm text-slate-600">🗓️ {formatDateTime(event.start_time)}</p>
-
-      <div className="mt-4">
-        <div className="flex justify-between text-xs text-slate-500">
-          <span>{soldOut ? "Sold out" : `${event.available_seats} seats left`}</span>
-          <span>{event.booked_seats}/{event.total_seats} booked</span>
-        </div>
-        <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className={`h-full rounded-full ${soldOut ? "bg-red-400" : "bg-indigo-500"}`}
-            style={{ width: `${pctBooked}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="mt-4 flex items-center gap-2">
-        <input
-          type="number" min="1" max={event.available_seats} value={tickets}
-          onChange={(e) => setTickets(e.target.value)}
-          disabled={soldOut || started}
-          aria-label="Number of tickets"
-          className="w-20 rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-100"
-        />
-        <button
-          onClick={book}
-          disabled={soldOut || started}
-          className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          {soldOut ? "Sold out" : started ? "Already started" : "Book tickets"}
-        </button>
-      </div>
-
-      {message && <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{message}</p>}
-      {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-    </article>
+    </div>
   );
 }
 
 export default function Events() {
   const [events, setEvents] = useState(null);
-  const [filters, setFilters] = useState({ q: "", category: "", max_price: "", date_from: "" });
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
 
   async function load(params) {
@@ -97,70 +38,183 @@ export default function Events() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
-  function search(e) {
-    e.preventDefault();
+  async function search(e) {
+    e?.preventDefault();
+    setSearching(true);
+    await load({
+      q: query.trim(),
+      category: category === "all" ? "" : category,
+      max_price: maxPrice,
+      date_from: dateFrom ? new Date(dateFrom).toISOString() : "",
+    });
+    setSearching(false);
+  }
+
+  function pickCategory(next) {
+    setCategory(next);
     load({
-      ...filters,
-      date_from: filters.date_from ? new Date(filters.date_from).toISOString() : "",
+      q: query.trim(),
+      category: next === "all" ? "" : next,
+      max_price: maxPrice,
+      date_from: dateFrom ? new Date(dateFrom).toISOString() : "",
     });
   }
 
-  const input =
-    "rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+  const totalSeats = (events || []).reduce((sum, e) => sum + e.available_seats, 0);
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold tracking-tight">Upcoming events</h1>
-      <p className="mt-1 text-slate-500">Find an event, pick your seats, book in seconds.</p>
+      {/* Hero */}
+      <section className="animate-fade-up relative overflow-hidden rounded-3xl bg-ink px-6 py-10 text-white sm:px-10">
+        <span className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-600/40 blur-3xl" />
+        <span className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-fuchsia-600/30 blur-3xl" />
+        <Icon
+          name="ticket"
+          className="animate-float-slow absolute right-8 top-8 hidden h-24 w-24 text-white/10 lg:block"
+          strokeWidth={1}
+        />
+        <div className="relative max-w-2xl">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-100">
+            <Icon name="sparkles" className="h-4 w-4" />
+            Live events, real seats
+          </p>
+          <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+            Find your next
+            <span className="bg-gradient-to-r from-brand-100 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
+              {" "}unforgettable night
+            </span>
+          </h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-300">
+            Concerts, conferences, derbies and theatre — search upcoming
+            events, check live seat availability, and book in two steps.
+          </p>
 
-      <form onSubmit={search} className="mt-6 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]">
-        <input
-          value={filters.q}
-          onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-          placeholder="Search by name or venue…"
-          className={input}
-        />
-        <select
-          value={filters.category}
-          onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-          className={input}
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c ? c[0].toUpperCase() + c.slice(1) : "All categories"}</option>
-          ))}
-        </select>
-        <input
-          type="number" min="0" value={filters.max_price}
-          onChange={(e) => setFilters({ ...filters, max_price: e.target.value })}
-          placeholder="Max price ₹"
-          className={`${input} w-32`}
-        />
-        <input
-          type="date" value={filters.date_from}
-          onChange={(e) => setFilters({ ...filters, date_from: e.target.value })}
-          className={input}
-          aria-label="From date"
-        />
-        <button className="rounded-lg bg-slate-900 px-5 py-2.5 font-semibold text-white hover:bg-slate-700">
-          Search
-        </button>
-      </form>
+          <form
+            onSubmit={search}
+            className="mt-7 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lift sm:flex-row"
+          >
+            <label className="relative flex-1">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by event name or venue…"
+                className="w-full rounded-xl py-3 pl-11 pr-3 text-sm text-ink placeholder:text-slate-400 focus:outline-none"
+              />
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              placeholder="Max price ₹"
+              className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-ink placeholder:text-slate-400 focus:outline-none sm:w-32"
+            />
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              aria-label="From date"
+              className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-ink focus:outline-none"
+            />
+            <button className="btn-primary px-6 py-3" disabled={searching}>
+              {searching ? <Spinner /> : <Icon name="search" className="h-4 w-4" />}
+              Search
+            </button>
+          </form>
 
-      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {events === null && <p className="mt-8 text-slate-500">Loading events…</p>}
-      {events?.length === 0 && (
-        <p className="mt-8 rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
-          No upcoming events match. Try clearing the filters.
+          {events && (
+            <dl className="mt-7 flex gap-8 text-sm">
+              <div>
+                <dt className="text-slate-400">Upcoming events</dt>
+                <dd className="text-xl font-extrabold">{events.length}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Seats available</dt>
+                <dd className="text-xl font-extrabold">{totalSeats.toLocaleString("en-IN")}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Categories</dt>
+                <dd className="text-xl font-extrabold">
+                  {new Set(events.map((e) => e.category)).size}
+                </dd>
+              </div>
+            </dl>
+          )}
+        </div>
+      </section>
+
+      {/* Category pills */}
+      <div className="animate-fade-up mt-7 flex flex-wrap items-center gap-2" style={{ animationDelay: "80ms" }}>
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            onClick={() => pickCategory(c)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition-all duration-200 active:scale-95 ${
+              category === c
+                ? "bg-ink text-white shadow-md"
+                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300"
+            }`}
+          >
+            {c === "all" ? "All events" : c}
+          </button>
+        ))}
+        {events && (
+          <span className="ml-auto text-sm text-slate-400">
+            {events.length} result{events.length === 1 ? "" : "s"}
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-100">
+          {error}
         </p>
       )}
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {(events || []).map((event) => (
-          <EventCard key={event.id} event={event} onBooked={() => load()} />
-        ))}
-      </div>
+      {/* Grid */}
+      {events === null ? (
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      ) : events.length === 0 ? (
+        <div className="card animate-fade-up mt-6 px-6 py-16 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+            <Icon name="search" className="h-6 w-6" />
+          </span>
+          <h2 className="mt-4 text-lg font-bold">No events match your search</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+            Try a different name, category, or clear the price and date filters.
+          </p>
+          <button
+            onClick={() => {
+              setQuery("");
+              setMaxPrice("");
+              setDateFrom("");
+              setCategory("all");
+              load();
+            }}
+            className="btn-dark mt-5"
+          >
+            Clear all filters
+          </button>
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map((event, i) => (
+            <EventCard key={event.id} event={event} index={i} onBooked={() => load()} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

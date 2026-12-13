@@ -1,5 +1,10 @@
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { clearToken, getToken } from "./api.js";
+import { useEffect, useState } from "react";
+import {
+  Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate,
+} from "react-router-dom";
+import { api, clearToken, getToken, getUser, setUser } from "./api.js";
+import { Icon } from "./components/icons.jsx";
+import { ToastProvider } from "./components/Toast.jsx";
 import Admin from "./pages/Admin.jsx";
 import EventDetail from "./pages/EventDetail.jsx";
 import Events from "./pages/Events.jsx";
@@ -10,54 +15,132 @@ function RequireAuth({ children }) {
   return getToken() ? children : <Navigate to="/login" replace />;
 }
 
+function RequireAdmin({ user, children }) {
+  if (!getToken()) return <Navigate to="/login" replace />;
+  // user is null while /auth/me is still loading; wait rather than
+  // flashing a redirect at a real admin.
+  if (user === null) return null;
+  return user.is_admin ? children : <Navigate to="/" replace />;
+}
+
 export default function App() {
   const navigate = useNavigate();
-  useLocation(); // re-render on route change so the nav reflects login state
+  const location = useLocation();
+  const [user, setUserState] = useState(() => getUser());
   const loggedIn = Boolean(getToken());
+
+  // Refresh the cached profile (and role) from the backend on load and
+  // after login, so admin UI follows the server's word, not stale cache.
+  useEffect(() => {
+    if (!getToken()) {
+      setUserState(null);
+      return;
+    }
+    api
+      .me()
+      .then((me) => {
+        setUser(me);
+        setUserState(me);
+      })
+      .catch(() => {
+        clearToken();
+        setUserState(null);
+        navigate("/login");
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname === "/login"]);
 
   function logout() {
     clearToken();
+    setUserState(null);
     navigate("/login");
   }
 
-  const navLink = "rounded-full px-3 py-1.5 hover:bg-white/15 transition";
+  const linkClass = ({ isActive }) =>
+    `nav-link ${isActive ? "nav-link-active" : ""}`;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-600 text-white shadow">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <Link to="/" className="text-xl font-extrabold tracking-tight">
-            🎟️ TicketBox
-          </Link>
-          <nav className="flex flex-wrap items-center gap-1 text-sm font-medium">
-            {loggedIn && (
-              <>
-                <Link to="/" className={navLink}>Events</Link>
-                <Link to="/bookings" className={navLink}>My bookings</Link>
-                <Link to="/admin" className={navLink}>Admin</Link>
-                <button onClick={logout} className={navLink}>Log out</button>
-              </>
-            )}
-            {!loggedIn && (
-              <Link to="/login" className={navLink}>Log in / Register</Link>
-            )}
-          </nav>
-        </div>
-      </header>
+    <ToastProvider>
+      <div className="flex min-h-screen flex-col">
+        <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <Link to="/" className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-fuchsia-600 text-white shadow-sm">
+                <Icon name="ticket" className="h-5 w-5" />
+              </span>
+              <span className="text-lg font-extrabold tracking-tight">
+                Ticket<span className="text-brand-600">Box</span>
+              </span>
+            </Link>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <Routes>
-          <Route path="/" element={<RequireAuth><Events /></RequireAuth>} />
-          <Route path="/events/:id" element={<RequireAuth><EventDetail /></RequireAuth>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
-          <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
-        </Routes>
-      </main>
+            <nav className="flex flex-wrap items-center gap-1">
+              {loggedIn ? (
+                <>
+                  <NavLink to="/" end className={linkClass}>Events</NavLink>
+                  <NavLink to="/bookings" className={linkClass}>My bookings</NavLink>
+                  {user?.is_admin && (
+                    <NavLink to="/admin" className={linkClass}>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name="shield" className="h-4 w-4" />
+                        Admin
+                      </span>
+                    </NavLink>
+                  )}
+                  {user && (
+                    <span className="ml-2 hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-extrabold uppercase text-brand-700">
+                        {user.email.charAt(0)}
+                      </span>
+                      <span className="max-w-[160px] truncate text-sm font-medium text-slate-600">
+                        {user.email}
+                      </span>
+                      {user.is_admin && (
+                        <span className="badge bg-brand-600 text-white">Admin</span>
+                      )}
+                    </span>
+                  )}
+                  <button
+                    onClick={logout}
+                    className="nav-link inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="logout" className="h-4 w-4" />
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <NavLink to="/login" className={linkClass}>Log in / Register</NavLink>
+              )}
+            </nav>
+          </div>
+        </header>
 
-      <footer className="py-6 text-center text-xs text-slate-400">
-        Event Ticket Booking System — FastAPI + React + Tailwind
-      </footer>
-    </div>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+          <Routes>
+            <Route path="/" element={<RequireAuth><Events /></RequireAuth>} />
+            <Route path="/events/:id" element={<RequireAuth><EventDetail /></RequireAuth>} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
+            <Route
+              path="/admin"
+              element={
+                <RequireAdmin user={user}>
+                  <Admin />
+                </RequireAdmin>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+
+        <footer className="border-t border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-400">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-500">
+              <Icon name="ticket" className="h-4 w-4" /> TicketBox
+            </span>
+            <span>Event Ticket Booking System · FastAPI + React + Tailwind</span>
+          </div>
+        </footer>
+      </div>
+    </ToastProvider>
   );
 }
