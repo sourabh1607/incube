@@ -92,3 +92,18 @@ theme. Verified in a headless browser (toggle on, persisted,
 survives reload and login) and captured a dark dashboard screenshot.
 Delivered as the updated repo/zip plus a patch of just the changed
 files, so no re-setup is needed.
+
+
+---
+
+**User (15:39 IST):**
+
+> change the screenshots to dark mode , and make dark mode default
+> mode. with toggle to switch to light mode...
+
+**Assistant:** Made dark the default theme (light only when the user
+has toggled to it; choice persisted, applied before first paint),
+verified fresh-load dark + toggle-to-light persistence in a headless
+browser, re-captured all screenshots in dark mode through the real
+login → book → my bookings → admin flow, removed the now-redundant
+separate dark dashboard screenshot, and updated the README.

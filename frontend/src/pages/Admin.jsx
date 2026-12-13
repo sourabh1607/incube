@@ -287,7 +287,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setExtraSeats({ ...extraSeats, [event.id]: e.target.value })
                       }
-                      className="w-20 px-3 py-2.5 text-sm focus:outline-none"
+                      className="w-20 bg-transparent px-3 py-2.5 text-sm focus:outline-none"
                     />
                     <button
                       onClick={() => addSeats(event)}

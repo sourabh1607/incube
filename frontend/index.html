@@ -6,15 +6,12 @@
     <meta name="description" content="TicketBox — discover upcoming events and book tickets in seconds." />
     <title>TicketBox — Event Ticket Booking</title>
     <script>
-      // Apply the saved theme before first paint (no flash of wrong theme).
-      // Falls back to the operating system's colour-scheme preference.
+      // Dark is the default theme. Apply it before first paint (no
+      // flash of wrong theme) unless the user toggled to light.
       (function () {
-        var saved = localStorage.getItem("ticket_theme");
-        var dark =
-          saved === "dark" ||
-          (saved !== "light" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
+        if (localStorage.getItem("ticket_theme") !== "light") {
+          document.documentElement.classList.add("dark");
+        }
       })();
     </script>
   </head>
