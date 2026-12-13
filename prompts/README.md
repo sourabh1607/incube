@@ -14,6 +14,6 @@ Sessions used on this assessment:
 1. `2026-12-11-scaffold-session.md` — scaffold preparation on
    11 Dec 2026, after the assessment arrived.
 2. `2026-12-13-build-session.md` — the build session on 13 Dec 2026.
-   This export was taken at packaging time; the only messages after it
-   were the handover of the finished assignment to me, with no further
-   code changes.
+3. `2026-12-13-redesign-session.md` — same conversation, later on
+   13 Dec 2026: my UI review, the refused request to fabricate
+   history/backdate commits, and the redesign that followed.
