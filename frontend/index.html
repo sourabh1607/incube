@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="TicketBox — discover upcoming events and book tickets in seconds." />
     <title>TicketBox — Event Ticket Booking</title>
+    <script>
+      // Apply the saved theme before first paint (no flash of wrong theme).
+      // Falls back to the operating system's colour-scheme preference.
+      (function () {
+        var saved = localStorage.getItem("ticket_theme");
+        var dark =
+          saved === "dark" ||
+          (saved !== "light" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

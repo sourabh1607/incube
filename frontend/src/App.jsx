@@ -27,7 +27,17 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [user, setUserState] = useState(() => getUser());
+  const [dark, setDark] = useState(
+    () => document.documentElement.classList.contains("dark")
+  );
   const loggedIn = Boolean(getToken());
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("ticket_theme", next ? "dark" : "light");
+  }
 
   // Refresh the cached profile (and role) from the backend on load and
   // after login, so admin UI follows the server's word, not stale cache.
@@ -62,14 +72,14 @@ export default function App() {
   return (
     <ToastProvider>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+        <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/85 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
             <Link to="/" className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-fuchsia-600 text-white shadow-sm">
                 <Icon name="ticket" className="h-5 w-5" />
               </span>
               <span className="text-lg font-extrabold tracking-tight">
-                Ticket<span className="text-brand-600">Box</span>
+                Ticket<span className="text-brand-600 dark:text-brand-100">Box</span>
               </span>
             </Link>
 
@@ -87,11 +97,11 @@ export default function App() {
                     </NavLink>
                   )}
                   {user && (
-                    <span className="ml-2 hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-extrabold uppercase text-brand-700">
+                    <span className="ml-2 hidden items-center gap-2 border-l border-slate-200 dark:border-slate-700 pl-3 sm:flex">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-600/30 text-xs font-extrabold uppercase text-brand-700 dark:text-brand-100">
                         {user.email.charAt(0)}
                       </span>
-                      <span className="max-w-[160px] truncate text-sm font-medium text-slate-600">
+                      <span className="max-w-[160px] truncate text-sm font-medium text-slate-600 dark:text-slate-300">
                         {user.email}
                       </span>
                       {user.is_admin && (
@@ -110,6 +120,17 @@ export default function App() {
               ) : (
                 <NavLink to="/login" className={linkClass}>Log in / Register</NavLink>
               )}
+              <button
+                onClick={toggleTheme}
+                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+                title={dark ? "Switch to light mode" : "Switch to dark mode"}
+                className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-ink active:scale-95 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <Icon
+                  name={dark ? "sun" : "moon"}
+                  className="h-5 w-5 transition-transform duration-300"
+                />
+              </button>
             </nav>
           </div>
         </header>
@@ -132,9 +153,9 @@ export default function App() {
           </Routes>
         </main>
 
-        <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-500">
+        <footer className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-400 dark:text-slate-500">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400">
               <Icon name="ticket" className="h-4 w-4" /> TicketBox
             </span>
             <span>Event Ticket Booking System · FastAPI + React + Tailwind</span>

@@ -44,20 +44,20 @@ export default function MyBookings() {
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">My bookings</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Your tickets, newest first. Cancel free of charge until the event starts.
           </p>
         </div>
         {bookings?.length > 0 && (
           <dl className="flex gap-6 text-right">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Upcoming
               </dt>
               <dd className="text-xl font-extrabold">{upcoming}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Total spent
               </dt>
               <dd className="text-xl font-extrabold">{formatPrice(spent)}</dd>
@@ -67,7 +67,7 @@ export default function MyBookings() {
       </div>
 
       {error && (
-        <p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-5 rounded-xl bg-red-50 dark:bg-red-950 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-100 dark:ring-red-900">
           {error}
         </p>
       )}
@@ -82,11 +82,11 @@ export default function MyBookings() {
 
       {bookings?.length === 0 && (
         <div className="card animate-fade-up mt-6 px-6 py-16 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-600/20 text-brand-600 dark:text-brand-100">
             <Icon name="ticket" className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-lg font-bold">No bookings yet</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
             When you book tickets, they'll show up here as stubs you can
             review or cancel.
           </p>
@@ -126,9 +126,9 @@ export default function MyBookings() {
               </div>
 
               {/* Perforation */}
-              <div className="relative w-0 border-l-2 border-dashed border-slate-200">
-                <span className="absolute -left-[9px] -top-2 h-4 w-4 rounded-full bg-slate-50 ring-1 ring-slate-200" />
-                <span className="absolute -bottom-2 -left-[9px] h-4 w-4 rounded-full bg-slate-50 ring-1 ring-slate-200" />
+              <div className="relative w-0 border-l-2 border-dashed border-slate-200 dark:border-slate-700">
+                <span className="absolute -left-[9px] -top-2 h-4 w-4 rounded-full bg-slate-50 dark:bg-slate-950 ring-1 ring-slate-200 dark:ring-slate-700" />
+                <span className="absolute -bottom-2 -left-[9px] h-4 w-4 rounded-full bg-slate-50 dark:bg-slate-950 ring-1 ring-slate-200 dark:ring-slate-700" />
               </div>
 
               <div className="min-w-0 flex-1 p-5">
@@ -139,34 +139,34 @@ export default function MyBookings() {
                   <span
                     className={`badge ${
                       b.status === "confirmed"
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     {b.status}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {b.event_code} · {formatDate(b.event_start_time)}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                    <Icon name="ticket" className="h-4 w-4 text-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                    <Icon name="ticket" className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                     {b.tickets} ticket{b.tickets === 1 ? "" : "s"}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                    <Icon name="wallet" className="h-4 w-4 text-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                    <Icon name="wallet" className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                     {formatPrice(b.total_price)}
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-400 dark:text-slate-500">
                     Booked {formatDate(b.created_at)}
                   </span>
                 </div>
 
                 {cancellable &&
                   (confirmingId === b.id ? (
-                    <div className="animate-fade-in mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 ring-1 ring-red-100">
-                      <span className="text-sm font-medium text-red-800">
+                    <div className="animate-fade-in mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-red-50 dark:bg-red-950 px-3.5 py-2.5 ring-1 ring-red-100 dark:ring-red-900">
+                      <span className="text-sm font-medium text-red-800 dark:text-red-200">
                         Cancel this booking and free {b.tickets} seat{b.tickets === 1 ? "" : "s"}?
                       </span>
                       <span className="ml-auto flex gap-2">

@@ -32,7 +32,7 @@ export default function EventDetail() {
     return (
       <div className="card animate-fade-up mx-auto max-w-md px-6 py-14 text-center">
         <h1 className="text-xl font-extrabold">Event not found</h1>
-        <p className="mt-2 text-sm text-slate-500">{error}</p>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{error}</p>
         <Link to="/" className="btn-dark mt-6">
           <Icon name="arrowLeft" className="h-4 w-4" /> Back to events
         </Link>
@@ -57,7 +57,7 @@ export default function EventDetail() {
     <div className="animate-fade-up">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-brand-700"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400 transition hover:text-brand-700"
       >
         <Icon name="arrowLeft" className="h-4 w-4" /> All events
       </Link>
@@ -71,7 +71,7 @@ export default function EventDetail() {
         </span>
         <span className="absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
         <div className="relative max-w-2xl">
-          <span className="badge bg-white/90 text-ink">{event.category}</span>
+          <span className="badge bg-white/90 text-slate-900">{event.category}</span>
           <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
             {event.name}
           </h1>
@@ -91,18 +91,18 @@ export default function EventDetail() {
         {/* Details */}
         <section className="card p-6 sm:p-8">
           <h2 className="text-lg font-extrabold tracking-tight">About this event</h2>
-          <p className="mt-3 leading-relaxed text-slate-600">
+          <p className="mt-3 leading-relaxed text-slate-600 dark:text-slate-300">
             {event.description || "No description provided for this event."}
           </p>
 
           <dl className="mt-7 grid gap-4 sm:grid-cols-2">
             {facts.map(([icon, label, value]) => (
-              <div key={label} className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3.5 ring-1 ring-slate-100">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm ring-1 ring-slate-100">
+              <div key={label} className="flex items-start gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800 px-4 py-3.5 ring-1 ring-slate-100 dark:ring-slate-800">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-100 shadow-sm ring-1 ring-slate-100 dark:ring-slate-800">
                   <Icon name={icon} className="h-5 w-5" />
                 </span>
                 <span>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                     {label}
                   </dt>
                   <dd className="mt-0.5 font-semibold">{value}</dd>
@@ -113,14 +113,14 @@ export default function EventDetail() {
 
           <div className="mt-7">
             <div className="flex justify-between text-sm font-medium">
-              <span className={soldOut ? "font-bold text-red-600" : "text-slate-600"}>
+              <span className={soldOut ? "font-bold text-red-600" : "text-slate-600 dark:text-slate-300"}>
                 {soldOut ? "Sold out" : `${event.available_seats} seats remaining`}
               </span>
-              <span className="text-slate-400">
+              <span className="text-slate-400 dark:text-slate-500">
                 {event.booked_seats} of {event.total_seats} booked
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div
                 className={`h-full rounded-full transition-all duration-700 ${
                   soldOut ? "bg-red-500" : pctBooked > 75 ? "bg-amber-500" : "bg-emerald-500"
@@ -135,7 +135,7 @@ export default function EventDetail() {
         <aside className="card sticky top-24 p-6">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Ticket price
               </p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight">
@@ -145,10 +145,10 @@ export default function EventDetail() {
             <span
               className={`badge ${
                 soldOut
-                  ? "bg-red-100 text-red-700"
+                  ? "bg-red-100 text-red-700 dark:text-red-300"
                   : started
-                    ? "bg-slate-100 text-slate-500"
-                    : "bg-emerald-100 text-emerald-700"
+                    ? "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                    : "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
               }`}
             >
               {soldOut ? "Sold out" : started ? "Started" : "On sale"}
@@ -165,8 +165,8 @@ export default function EventDetail() {
             />
           </div>
 
-          <dl className="mt-5 space-y-1.5 border-t border-dashed border-slate-200 pt-4 text-sm">
-            <div className="flex justify-between text-slate-500">
+          <dl className="mt-5 space-y-1.5 border-t border-dashed border-slate-200 dark:border-slate-700 pt-4 text-sm">
+            <div className="flex justify-between text-slate-500 dark:text-slate-400">
               <span>{formatPrice(event.ticket_price)} × {tickets}</span>
               <span>{formatPrice(event.ticket_price * tickets)}</span>
             </div>
@@ -184,7 +184,7 @@ export default function EventDetail() {
             <Icon name="ticket" className="h-4 w-4" />
             {soldOut ? "Sold out" : started ? "Event already started" : "Review & book"}
           </button>
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400">
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400 dark:text-slate-500">
             <Icon name="check" className="h-3.5 w-3.5 text-emerald-500" />
             Nothing is charged until you confirm on the next step.
           </p>

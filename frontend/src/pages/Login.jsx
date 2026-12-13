@@ -37,7 +37,7 @@ export default function Login() {
   }
 
   return (
-    <div className="animate-fade-up mx-auto grid max-w-4xl overflow-hidden rounded-3xl bg-white shadow-lift ring-1 ring-slate-200 lg:grid-cols-[1.1fr_1fr]">
+    <div className="animate-fade-up mx-auto grid max-w-4xl overflow-hidden rounded-3xl bg-white dark:bg-slate-900 shadow-lift ring-1 ring-slate-200 dark:ring-slate-700 lg:grid-cols-[1.1fr_1fr]">
       {/* Branding panel */}
       <section className="relative hidden overflow-hidden bg-ink px-10 py-12 text-white lg:block">
         <span className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-brand-600/50 blur-3xl" />
@@ -87,7 +87,7 @@ export default function Login() {
 
       {/* Form panel */}
       <section className="px-6 py-10 sm:px-10">
-        <div className="flex rounded-xl bg-slate-100 p-1">
+        <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
           {["login", "register"].map((m) => (
             <button
               key={m}
@@ -96,7 +96,7 @@ export default function Login() {
                 setError("");
               }}
               className={`flex-1 rounded-lg py-2 text-sm font-semibold capitalize transition-all duration-200 ${
-                mode === m ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"
+                mode === m ? "bg-white dark:bg-slate-700 text-ink dark:text-slate-100 shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-ink dark:hover:text-white"
               }`}
             >
               {m === "login" ? "Log in" : "Register"}
@@ -107,7 +107,7 @@ export default function Login() {
         <h2 className="mt-7 text-2xl font-extrabold tracking-tight">
           {mode === "login" ? "Welcome back" : "Create your account"}
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           {mode === "login"
             ? "Log in to browse and book events."
             : "Register, then book your first tickets."}
@@ -143,7 +143,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <p className="animate-fade-in rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-100">
+            <p className="animate-fade-in rounded-xl bg-red-50 dark:bg-red-950 px-3.5 py-2.5 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-100 dark:ring-red-900">
               {error}
             </p>
           )}
@@ -160,8 +160,8 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="mt-8 border-t border-dashed border-slate-200 pt-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="mt-8 border-t border-dashed border-slate-200 dark:border-slate-700 pt-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
             Demo accounts — one click to fill
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -174,14 +174,14 @@ export default function Login() {
                   setPassword(demo.password);
                   setError("");
                 }}
-                className="rounded-xl bg-slate-50 px-3.5 py-3 text-left ring-1 ring-slate-200 transition hover:bg-brand-50 hover:ring-brand-100 active:scale-[0.98]"
+                className="rounded-xl bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-left ring-1 ring-slate-200 dark:ring-slate-700 transition hover:bg-brand-50 hover:ring-brand-100 active:scale-[0.98]"
               >
                 <span className="block text-sm font-bold">{demo.label}</span>
-                <span className="block truncate text-xs text-slate-500">{demo.email}</span>
+                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{demo.email}</span>
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          <p className="mt-3 text-xs leading-relaxed text-slate-400 dark:text-slate-500">
             Created by the seed script (<code>python seed.py</code>). Admin
             controls appear only for the admin account.
           </p>

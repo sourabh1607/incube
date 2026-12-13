@@ -43,22 +43,22 @@ export default function EventCard({ event, index = 0, onBooked }) {
             {event.name.charAt(0)}
           </span>
           <span className="absolute -left-10 -bottom-16 h-40 w-40 rounded-full bg-white/10 blur-xl" />
-          <span className="badge absolute left-4 top-4 bg-white/90 text-ink backdrop-blur">
+          <span className="badge absolute left-4 top-4 bg-white/90 text-slate-900 backdrop-blur">
             {event.category}
           </span>
           <span className="absolute bottom-4 right-4 rounded-xl bg-ink/70 px-3 py-1.5 text-sm font-bold text-white backdrop-blur">
             {event.ticket_price === 0 ? "Free" : formatPrice(event.ticket_price)}
           </span>
           {/* Date chip */}
-          <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm">
+          <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-2.5 py-1.5 shadow-sm">
             <span className="text-center leading-none">
-              <span className="block text-base font-extrabold text-ink">{date.getDate()}</span>
+              <span className="block text-base font-extrabold text-ink dark:text-slate-100">{date.getDate()}</span>
               <span className="block text-[10px] font-bold uppercase tracking-wide text-red-600">
                 {date.toLocaleString("en-IN", { month: "short" })}
               </span>
             </span>
             <span className="h-7 w-px bg-slate-200" />
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {date.toLocaleString("en-IN", { weekday: "short" })}
               <br />
               {formatTime(event.start_time)}
@@ -75,26 +75,26 @@ export default function EventCard({ event, index = 0, onBooked }) {
         >
           {event.name}
         </Link>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-500">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
           {event.description}
         </p>
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-slate-600">
-          <Icon name="pin" className="h-4 w-4 shrink-0 text-slate-400" />
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <Icon name="pin" className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
           <span className="truncate">{event.venue}</span>
         </p>
 
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs font-medium">
-            <span className={soldOut ? "font-bold text-red-600" : "text-slate-500"}>
+            <span className={soldOut ? "font-bold text-red-600" : "text-slate-500 dark:text-slate-400"}>
               {soldOut
                 ? "Sold out"
                 : event.available_seats <= 10
                   ? `Only ${event.available_seats} seats left`
                   : `${event.available_seats} seats available`}
             </span>
-            <span className="text-slate-400">{pctBooked}% booked</span>
+            <span className="text-slate-400 dark:text-slate-500">{pctBooked}% booked</span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div
               className={`h-full rounded-full transition-all duration-700 ${
                 soldOut ? "bg-red-500" : pctBooked > 75 ? "bg-amber-500" : "bg-emerald-500"
@@ -104,7 +104,7 @@ export default function EventCard({ event, index = 0, onBooked }) {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-2.5 border-t border-slate-100 pt-4">
+        <div className="mt-5 flex items-center gap-2.5 border-t border-slate-100 dark:border-slate-800 pt-4">
           <Stepper
             value={tickets}
             onChange={setTickets}

@@ -123,7 +123,7 @@ export default function Admin() {
         </span>
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Admin</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Add, update and delete events, and add seats.
           </p>
         </div>
@@ -137,12 +137,12 @@ export default function Admin() {
             className="card animate-fade-up flex items-center gap-3.5 p-4"
             style={{ animationDelay: `${i * 60}ms` }}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 dark:bg-brand-600/20 text-brand-600 dark:text-brand-100">
               <Icon name={icon} className="h-5 w-5" />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-lg font-extrabold leading-tight">{value}</span>
-              <span className="block text-xs font-medium text-slate-400">{label}</span>
+              <span className="block text-xs font-medium text-slate-400 dark:text-slate-500">{label}</span>
             </span>
           </div>
         ))}
@@ -203,7 +203,7 @@ export default function Admin() {
         </div>
 
         {error && (
-          <p className="animate-fade-in mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-100">
+          <p className="animate-fade-in mt-4 rounded-xl bg-red-50 dark:bg-red-950 px-3.5 py-2.5 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-100 dark:ring-red-900">
             {error}
           </p>
         )}
@@ -237,7 +237,7 @@ export default function Admin() {
           ))}
         </div>
       ) : events.length === 0 ? (
-        <p className="card mt-4 px-6 py-12 text-center text-sm text-slate-500">
+        <p className="card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
           No upcoming events yet — add your first one above.
         </p>
       ) : (
@@ -255,29 +255,29 @@ export default function Admin() {
                 <div className="min-w-[220px] flex-1">
                   <p className="font-bold leading-snug">
                     {event.name}{" "}
-                    <span className="ml-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">
+                    <span className="ml-1 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                       {event.code}
                     </span>
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {event.venue} · {formatDate(event.start_time)} · {formatTime(event.start_time)} ·{" "}
                     {event.ticket_price === 0 ? "Free" : formatPrice(event.ticket_price)}
                   </p>
                   <div className="mt-2.5 flex max-w-xs items-center gap-2.5">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
                         className="h-full rounded-full bg-brand-600 transition-all duration-700"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="whitespace-nowrap text-xs font-medium text-slate-400">
+                    <span className="whitespace-nowrap text-xs font-medium text-slate-400 dark:text-slate-500">
                       {event.booked_seats}/{event.total_seats} booked
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex overflow-hidden rounded-xl ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
+                  <div className="flex overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-slate-700 focus-within:ring-2 focus-within:ring-brand-500">
                     <input
                       type="number"
                       min="1"

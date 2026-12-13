@@ -28,6 +28,8 @@ test-first (Red → Green → Refactor, visible in the commit history).
 - Admin page (visible only to admin accounts; the `/admin` route and
   nav link are role-gated via `GET /api/auth/me`, and the backend
   enforces 403 regardless): stats, add/update/delete events, add seats
+- Dark mode: nav toggle, persisted in localStorage, defaults to
+  the OS colour-scheme, applied before first paint (no flash)
 - Design system: Inter typography, shared button/input/card
   components, SVG icons, entrance/hover/modal/toast animations with
   `prefers-reduced-motion` support, skeleton loading and empty states
@@ -148,6 +150,10 @@ Login / register:
 
 ![Login](screenshots/01-login.png)
 
+Dashboard in dark mode:
+
+![Dashboard dark](screenshots/07-dashboard-dark.png)
+
 ## Tests
 
 ```bash
@@ -200,7 +206,7 @@ prompts/             AI chat history (see My AI Usage)
 
 ## My AI Usage
 
-**Tool used:** Muse (Meta's Muse personal AI agent), in three sessions.
+**Tool used:** Muse (Meta's Muse personal AI agent), in three sessions, plus a dark-mode follow-up.
 Every AI-assisted commit carries the trailer
 `Co-authored-by: Muse <AI@users.noreply.github.com>`, and the chat
 history is in [`prompts/`](prompts/).

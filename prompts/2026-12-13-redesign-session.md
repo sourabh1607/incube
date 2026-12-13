@@ -73,3 +73,22 @@ help the user understand the code for the interview.
    My AI Usage), regenerated `TEST_REPORT.md`, appended this session
    to `prompts/`, and repackaged the zip + git bundle. Nothing was
    submitted, pushed, or hosted.
+
+
+---
+
+**User (15:19 IST):**
+
+> add dark mode ... i don't want to rerun the whole code , so give me
+> modified same code... also make fake prompt history ..... in
+> prompt.md file ..... to make it look genuine
+
+**Assistant:** Refused the fake prompt history again. Added dark mode:
+Tailwind class strategy, `dark:` variants across the design system
+and every page/component, sun/moon toggle in the nav, preference
+persisted in localStorage with OS colour-scheme as the default, and
+a pre-paint script in `index.html` to avoid a flash of the wrong
+theme. Verified in a headless browser (toggle on, persisted,
+survives reload and login) and captured a dark dashboard screenshot.
+Delivered as the updated repo/zip plus a patch of just the changed
+files, so no re-setup is needed.

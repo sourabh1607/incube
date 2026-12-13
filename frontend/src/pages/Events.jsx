@@ -95,18 +95,18 @@ export default function Events() {
 
           <form
             onSubmit={search}
-            className="mt-7 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lift sm:flex-row"
+            className="mt-7 flex flex-col gap-2 rounded-2xl bg-white dark:bg-slate-900 p-2 shadow-lift sm:flex-row"
           >
             <label className="relative flex-1">
               <Icon
                 name="search"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500"
               />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by event name or venue…"
-                className="w-full rounded-xl py-3 pl-11 pr-3 text-sm text-ink placeholder:text-slate-400 focus:outline-none"
+                className="w-full rounded-xl bg-transparent py-3 pl-11 pr-3 text-sm text-ink dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
               />
             </label>
             <input
@@ -115,14 +115,14 @@ export default function Events() {
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               placeholder="Max price ₹"
-              className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-ink placeholder:text-slate-400 focus:outline-none sm:w-32"
+              className="rounded-xl bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm text-ink dark:text-slate-100 placeholder:text-slate-400 focus:outline-none sm:w-32"
             />
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
               aria-label="From date"
-              className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-ink focus:outline-none"
+              className="rounded-xl bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm text-ink dark:text-slate-100 focus:outline-none"
             />
             <button className="btn-primary px-6 py-3" disabled={searching}>
               {searching ? <Spinner /> : <Icon name="search" className="h-4 w-4" />}
@@ -133,15 +133,15 @@ export default function Events() {
           {events && (
             <dl className="mt-7 flex gap-8 text-sm">
               <div>
-                <dt className="text-slate-400">Upcoming events</dt>
+                <dt className="text-slate-400 dark:text-slate-500">Upcoming events</dt>
                 <dd className="text-xl font-extrabold">{events.length}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">Seats available</dt>
+                <dt className="text-slate-400 dark:text-slate-500">Seats available</dt>
                 <dd className="text-xl font-extrabold">{totalSeats.toLocaleString("en-IN")}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">Categories</dt>
+                <dt className="text-slate-400 dark:text-slate-500">Categories</dt>
                 <dd className="text-xl font-extrabold">
                   {new Set(events.map((e) => e.category)).size}
                 </dd>
@@ -159,22 +159,22 @@ export default function Events() {
             onClick={() => pickCategory(c)}
             className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition-all duration-200 active:scale-95 ${
               category === c
-                ? "bg-ink text-white shadow-md"
-                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300"
+                ? "bg-ink text-white shadow-md dark:bg-white dark:text-slate-900"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 hover:ring-slate-300"
             }`}
           >
             {c === "all" ? "All events" : c}
           </button>
         ))}
         {events && (
-          <span className="ml-auto text-sm text-slate-400">
+          <span className="ml-auto text-sm text-slate-400 dark:text-slate-500">
             {events.length} result{events.length === 1 ? "" : "s"}
           </span>
         )}
       </div>
 
       {error && (
-        <p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-5 rounded-xl bg-red-50 dark:bg-red-950 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-100 dark:ring-red-900">
           {error}
         </p>
       )}
@@ -188,11 +188,11 @@ export default function Events() {
         </div>
       ) : events.length === 0 ? (
         <div className="card animate-fade-up mt-6 px-6 py-16 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
             <Icon name="search" className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-lg font-bold">No events match your search</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
             Try a different name, category, or clear the price and date filters.
           </p>
           <button

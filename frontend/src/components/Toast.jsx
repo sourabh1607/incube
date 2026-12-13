@@ -26,7 +26,7 @@ export function ToastProvider({ children }) {
             className={`animate-toast-in pointer-events-auto flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium shadow-lift ${
               toast.type === "error"
                 ? "bg-red-600 text-white"
-                : "bg-ink text-white"
+                : "bg-ink text-white dark:bg-slate-800 dark:ring-1 dark:ring-slate-700"
             }`}
             role="status"
           >
